@@ -1,52 +1,443 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173b32"><meta name="description" content="クーポンを撮影して端末内に保存"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg"><title>Coupon Box</title>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b32">
+<meta name="description" content="クーポンを撮影して端末内に保存">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Coupon Box</title>
 <style>
-:root{--green:#173b32;--mint:#e9f3ed;--ink:#20332d;--muted:#718079;--line:#e2e9e4;--paper:#f6f8f5}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;padding-bottom:82px}header{background:var(--green);color:white;padding:22px 18px 28px;border-radius:0 0 24px 24px}header small{letter-spacing:.15em}header h1{font-size:28px;margin:18px 0 4px}header p{margin:0;color:#d5e4dc;font-size:13px}main{max-width:680px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{display:block;font-size:25px}.stat span,.meta,.hint{font-size:12px;color:var(--muted)}.actions{display:flex;gap:10px;margin:16px 0}.primary,.secondary,.danger{border:0;border-radius:13px;padding:13px 15px;font:inherit;font-weight:700}.primary{background:var(--green);color:white;flex:1}.secondary{background:var(--mint);color:var(--green)}.danger{background:#fff0ee;color:#b64242}.section{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.section h2{font-size:17px;margin:0}select,input,textarea{font:inherit}select{padding:8px;border:1px solid var(--line);border-radius:10px;background:white}.card{display:grid;grid-template-columns:88px 1fr;gap:12px;margin-bottom:10px;padding:10px}.thumb{width:88px;height:110px;object-fit:cover;border-radius:10px;background:#edf1ed;cursor:zoom-in}.card h3{font-size:15px;margin:2px 0 5px}.pill{display:inline-block;font-size:10px;padding:3px 8px;border-radius:99px;background:var(--mint);margin-top:5px}.warn{background:#fff0e6;color:#a4511f}.empty{text-align:center;padding:35px 15px;color:var(--muted);background:white;border:1px dashed #cbd8cf;border-radius:16px}nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}nav button{max-width:640px;width:100%}dialog{border:0;border-radius:20px;padding:0;width:min(94vw,560px);max-height:90vh;box-shadow:0 20px 80px #0004}dialog::backdrop{background:#10251dcc}dialog.viewer{width:96vw;max-width:900px;height:94vh;max-height:94vh;background:#111;border-radius:14px}dialog.viewer .viewer-inner{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;position:relative}dialog.viewer img{max-width:100%;max-height:calc(94vh - 64px);width:auto;height:auto;object-fit:contain}dialog.viewer button{position:absolute;top:10px;right:10px;z-index:1;background:#ffffffdd;color:#17231d;border:0;border-radius:99px;padding:9px 13px;font-weight:700}.modal{padding:18px;overflow:auto;max-height:90vh}.modal h2{margin:0 0 14px;font-size:20px}.field{display:block;margin:12px 0}.field span{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#53665d}.field input,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px}.field textarea{min-height:65px}.preview{width:100%;max-height:230px;object-fit:contain;background:#f0f2ef;border-radius:12px;margin:8px 0}.row,.modal-actions{display:flex;gap:9px}.row>* ,.modal-actions>*{flex:1}.status{font-size:12px;color:var(--muted);margin:8px 0;min-height:18px}.hint{line-height:1.6}#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#20332d;color:white;padding:10px 16px;border-radius:99px;font-size:13px;display:none;z-index:9}
-</style></head><body>
-<header><small>YOUR LITTLE COUPON WALLET</small><h1>Coupon Box</h1><p>クーポンを撮って、忘れず使おう。</p></header>
-<main><div class="stats"><div class="stat"><b id="activeCount">0</b><span>使えるクーポン</span></div><div class="stat"><b id="soonCount">0</b><span>7日以内に期限切れ</span></div></div>
-<div class="actions"><button class="primary" id="add">＋ クーポンを撮影・登録</button><button class="secondary" id="backup">↥</button></div>
-<div class="section"><h2>クーポン一覧</h2><select id="filter"><option value="active">未使用</option><option value="all">すべて</option><option value="used">使用済み</option><option value="expired">期限切れ</option></select></div><div id="list"></div>
-<p class="hint">写真と情報はこの端末のブラウザ内に保存されます。データ消去や端末故障に備え、定期的にバックアップしてください。復元はバックアップボタンを長押し（PCでは右クリック）します。</p></main>
-<nav><button class="primary" id="navAdd">📷 クーポンを追加</button></nav>
-<dialog id="editor"><div class="modal"><h2 id="editorTitle">クーポンを登録</h2>
-<label class="field"><span>クーポン写真</span><input id="photo" type="file" accept="image/*" capture="environment"><img id="preview" class="preview" hidden></label>
-<div class="row"><button class="secondary" id="ocr">文字を自動読み取り</button><button class="secondary" id="choosePhoto">写真を選び直す</button></div><div class="status" id="status">写真を選ぶと、端末内で文字を読み取れます。</div>
-<details style="margin:8px 0 14px"><summary style="font-size:12px;color:#53665d;cursor:pointer">読み取った文字全文を確認</summary><textarea id="rawOcr" readonly style="width:100%;min-height:110px;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f8faf8" placeholder="OCR結果がここに表示されます"></textarea><p class="hint">ここに文字が表示されているのに入力欄が空の場合は、抽出ルールを改善できます。</p></details>
-<label class="field"><span>店舗名</span><input id="store" placeholder="例：〇〇スーパー"></label><label class="field"><span>クーポン名・割引内容</span><input id="title" placeholder="例：お会計から10% OFF"></label><label class="field"><span>有効期限</span><input id="expiry" type="date"></label><label class="field"><span>利用条件・メモ</span><textarea id="notes" placeholder="例：税込1,000円以上／他券併用不可"></textarea></label><label class="field"><span>バーコード・クーポン番号（任意）</span><input id="code"></label>
-<div class="modal-actions"><button class="secondary" id="cancel">キャンセル</button><button class="primary" id="save">保存する</button></div><p class="hint">OCRは誤認識することがあります。特に有効期限と利用条件は写真と照合してください。</p></div></dialog>
-<dialog id="detail"><div class="modal" id="detailContent"></div></dialog><dialog id="imageViewer" class="viewer"><div class="viewer-inner"><button id="closeImage" type="button">閉じる ✕</button><img id="largeImage" alt="クーポン写真の拡大表示"></div></dialog><input id="restore" type="file" accept="application/json" hidden><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+:root{--green:#173b32;--mint:#e9f3ed;--ink:#20332d;--muted:#718079;--line:#e2e9e4;--paper:#f6f8f5;--warn:#a4511f;--warnbg:#fff0e6;--red:#b64242}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0}
+header{background:var(--green);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 18px;border-radius:0 0 22px 22px}
+header .in{max-width:680px;margin:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+header h1{font-size:24px;margin:0}
+header .sub{font-size:12px;color:#cfe0d6;margin-top:3px}
+.stats{display:flex;gap:16px;text-align:right}
+.stats b{display:block;font-size:22px;line-height:1.1}
+.stats span{font-size:11px;color:#cfe0d6}
+.stats .soon b{color:#ffd2a8}
+main{max-width:680px;margin:auto;padding:14px 14px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px}
+.tabs button{flex:none;padding:8px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:600}
+.tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.card{display:grid;grid-template-columns:84px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;width:100%;text-align:left;color:inherit;align-items:center}
+.card:active{transform:scale(.985)}
+.card img{width:84px;height:100px;object-fit:cover;border-radius:10px;background:#edf1ed;display:block}
+.card h3{font-size:15px;margin:0 0 3px;line-height:1.35}
+.card .store{font-size:13px;font-weight:600}
+.card .meta{font-size:12px;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.dim{opacity:.6}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--mint);color:var(--green);margin-top:6px}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.gray{background:#eef0ee;color:var(--muted)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);background:#fff;border:1px dashed #cbd8cf;border-radius:16px;line-height:1.7}
+.backup{margin:26px 0 10px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.backup h2{font-size:14px;margin:0 0 4px}
+.backup p{font-size:12px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.primary,.secondary,.danger{border-radius:13px;padding:13px 15px;font-weight:700;font-size:15px}
+.primary{background:var(--green);color:#fff}
+.secondary{background:var(--mint);color:var(--green)}
+.danger{background:#fff0ee;color:var(--red)}
+.primary:disabled{opacity:.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffee;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+nav button{max-width:640px;width:100%;font-size:16px;padding:15px}
+/* 登録・編集 */
+dialog{border:0;border-radius:20px;padding:0;width:min(94vw,560px);max-height:92vh;box-shadow:0 20px 80px #0004;color:var(--ink)}
+dialog::backdrop{background:#10251dcc}
+.modal{padding:18px;overflow:auto;max-height:92vh}
+.modal h2{margin:0 0 12px;font-size:19px}
+.photoBox{display:block;width:100%;border-radius:14px;background:#f0f2ef;border:2px dashed #cbd8cf;padding:0;overflow:hidden;color:var(--green)}
+.photoBox .ph{padding:34px 10px;font-weight:700;font-size:16px}
+.photoBox .ph small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin-top:4px}
+.photoBox img{display:block;width:100%;max-height:240px;object-fit:contain;background:#f0f2ef}
+.photoBox .again{display:block;font-size:12px;padding:6px;color:var(--muted);background:#fff}
+.photoBox.has{border-style:solid;border-color:var(--line)}
+.status{font-size:12px;color:var(--muted);margin:8px 0 4px;min-height:18px;line-height:1.5}
+.status.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--green);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.field{display:block;margin:12px 0}
+.field span{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#53665d}
+.field input,.field textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:inherit}
+.field textarea{min-height:64px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.delWrap{margin-top:14px}.delWrap button{width:100%}
+/* 全画面ビューア */
+#viewer{position:fixed;inset:0;z-index:50;background:#000;display:none;overscroll-behavior:contain}
+#viewer.open{display:block}
+#stage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoomLayer{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+#zoomLayer img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
+.vbar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px 12px;transition:opacity .2s}
+.vtop{top:0;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(#000a,#0000)}
+.vtop .sp{flex:1}
+.vbtn{background:#ffffffe6;color:#17231d;border-radius:99px;padding:9px 14px;font-weight:700;font-size:14px}
+.vbtn.round{width:40px;height:40px;padding:0;font-size:18px}
+.vinfo{bottom:0;display:block;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000d 22%);color:#fff}
+.vinfo h3{margin:10px 0 2px;font-size:17px}
+.vinfo .m{font-size:13px;color:#d7e2dc;line-height:1.5}
+.vinfo .code{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.06em;background:#fff;color:#000;border-radius:8px;padding:6px 10px;display:inline-block;margin-top:6px;user-select:all;-webkit-user-select:all}
+.vinfo .row{margin-top:12px}
+.vinfo .secondary{background:#ffffff26;color:#fff}
+#viewer.bare .vbar{opacity:0;pointer-events:none}
+.zhint{white-space:nowrap;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#000a;color:#fff;font-size:13px;padding:8px 14px;border-radius:99px;pointer-events:none;transition:opacity .6s}
+#toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#20332d;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;display:none;z-index:60;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div><h1>Coupon Box</h1><div class="sub">クーポンを撮って、忘れず使おう。</div></div>
+  <div class="stats">
+    <div><b id="activeCount">0</b><span>使える</span></div>
+    <div class="soon"><b id="soonCount">0</b><span>7日以内</span></div>
+  </div>
+</div></header>
+
+<main>
+  <div class="tabs" id="tabs">
+    <button data-f="active" class="on">未使用</button>
+    <button data-f="expired">期限切れ</button>
+    <button data-f="used">使用済み</button>
+    <button data-f="all">すべて</button>
+  </div>
+  <div id="list"></div>
+
+  <section class="backup">
+    <h2>バックアップ</h2>
+    <p>データはこの端末のブラウザ内だけに保存されます。機種変更や消去に備えて、ときどき書き出してください。</p>
+    <div class="row">
+      <button class="secondary" id="exportBtn">書き出す</button>
+      <button class="secondary" id="importBtn">読み込む</button>
+    </div>
+  </section>
+</main>
+
+<nav><button class="primary" id="addBtn">📷 クーポンを追加</button></nav>
+
+<!-- 登録・編集 -->
+<dialog id="editor"><div class="modal">
+  <h2 id="editorTitle">クーポンを登録</h2>
+  <button type="button" class="photoBox" id="photoBox"></button>
+  <input id="photo" type="file" accept="image/*" hidden>
+  <div class="status" id="status"></div>
+  <label class="field"><span>クーポン名・割引内容</span><input id="title" placeholder="例：お会計から10% OFF"></label>
+  <label class="field"><span>店舗名</span><input id="store" placeholder="例：〇〇スーパー"></label>
+  <label class="field"><span>有効期限</span><input id="expiry" type="date"></label>
+  <label class="field"><span>利用条件・メモ</span><textarea id="notes" placeholder="例：税込1,000円以上／他券併用不可"></textarea></label>
+  <label class="field"><span>クーポン番号（任意）</span><input id="code" inputmode="text"></label>
+  <div class="row"><button class="secondary" id="cancelBtn">キャンセル</button><button class="primary" id="saveBtn">保存する</button></div>
+  <div class="delWrap" id="delWrap" hidden><button class="danger" id="deleteBtn">このクーポンを削除</button></div>
+  <p class="hint">自動読み取りは間違えることがあります。特に有効期限は写真と見比べてください。</p>
+</div></dialog>
+
+<!-- 全画面ビューア -->
+<div id="viewer" aria-hidden="true">
+  <div id="stage"><div id="zoomLayer"><img id="vImg" alt="クーポン写真" draggable="false"></div></div>
+  <div class="zhint" id="zhint">ピンチ・ダブルタップで拡大</div>
+  <div class="vbar vtop">
+    <button class="vbtn" id="vClose">✕ 閉じる</button>
+  </div>
+  <div class="vbar vinfo" id="vInfo"></div>
+</div>
+
+<input id="restoreFile" type="file" accept="application/json,.json" hidden>
+<div id="toast"></div>
+
 <script>
 (function(){
-var DB='coupon-box-local',TABLE='items',db=null,photoBlob=null,editId=null,worker=null;
-function el(id){return document.getElementById(id)}function toast(s){var t=el('toast');t.textContent=s;t.style.display='block';setTimeout(function(){t.style.display='none'},2600)}
-function openDB(){return new Promise(function(ok,no){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(TABLE,{keyPath:'id'})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
-function store(mode){return db.transaction(TABLE,mode).objectStore(TABLE)}function getAll(){return new Promise(function(ok,no){var r=store('readonly').getAll();r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
-function saveItem(x){return new Promise(function(ok,no){var tx=db.transaction(TABLE,'readwrite');var r=tx.objectStore(TABLE).put(x);var err=null;r.onerror=function(){err=r.error};tx.oncomplete=function(){ok()};tx.onerror=function(){no(err||tx.error||new Error('保存に失敗しました'))};tx.onabort=function(){no(err||tx.error||new Error('保存が中断されました'))}})}function deleteItem(id){return new Promise(function(ok){var r=store('readwrite').delete(id);r.onsuccess=ok})}
-function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function left(s){if(!s)return null;return Math.ceil((new Date(s+'T23:59:59')-new Date())/86400000)}
-function url(blob){return URL.createObjectURL(blob)}
-async function render(){var a=await getAll(),active=a.filter(function(x){return !x.used&&(!x.expiry||left(x.expiry)>=0)});el('activeCount').textContent=active.length;el('soonCount').textContent=active.filter(function(x){return x.expiry&&left(x.expiry)<=7}).length;var f=el('filter').value;var rows=a.filter(function(x){return f==='all'||(f==='active'&&!x.used&&(!x.expiry||left(x.expiry)>=0))||(f==='used'&&x.used)||(f==='expired'&&!x.used&&x.expiry&&left(x.expiry)<0)});rows.sort(function(x,y){return (x.expiry||'9999').localeCompare(y.expiry||'9999')});var html='';rows.forEach(function(x){var d=left(x.expiry),label=x.used?'使用済み':d===null?'期限未設定':d<0?'期限切れ':d===0?'本日期限':'あと'+d+'日';html+='<article class="card"><img class="thumb" src="'+url(x.photo)+'"><div><h3>'+esc(x.title||'名称未設定')+'</h3><b>'+esc(x.store||'店舗未設定')+'</b><div class="meta">'+(x.expiry?'期限：'+esc(x.expiry):'期限未設定')+'<br>'+esc(x.notes||'')+'</div><span class="pill '+(!x.used&&d!==null&&d<=3?'warn':'')+'">'+label+'</span><div style="margin-top:8px"><button class="secondary detailBtn" data-id="'+esc(x.id)+'">詳細・編集</button></div></div></article>'});el('list').innerHTML=html||'<div class="empty">クーポンはまだありません。<br>レシートのクーポンを撮影してみましょう！</div>';Array.prototype.forEach.call(document.querySelectorAll('.detailBtn'),function(b){b.onclick=function(){showDetail(b.dataset.id)}});Array.prototype.forEach.call(document.querySelectorAll('.thumb'),function(img){img.onclick=function(){showImage(img.closest('.card').querySelector('.detailBtn').dataset.id)}})}
-function reset(){editId=null;photoBlob=null;el('photo').value='';el('preview').hidden=true;['store','title','expiry','notes','code'].forEach(function(k){el(k).value=''});el('status').textContent='写真を選ぶと、端末内で文字を読み取れます。';el('rawOcr').value='';el('editorTitle').textContent='クーポンを登録'}
-function newCoupon(){reset();el('editor').showModal()}el('add').onclick=newCoupon;el('navAdd').onclick=newCoupon;el('cancel').onclick=function(){el('editor').close()};el('filter').onchange=render;
-el('photo').onchange=function(e){var f=e.target.files[0];if(!f)return;photoBlob=f;el('preview').src=url(f);el('preview').hidden=false;el('status').textContent='写真を読み取る準備ができました。'};el('choosePhoto').onclick=function(){el('photo').click()};
-function expiryFrom(t){var s=String(t||'').replace(/[年月.]/g,'/').replace(/日/g,'').replace(/-/g,'/'),m=s.match(/(20\d{2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/);if(!m)m=s.match(/(20\d{2})\s*(\d{1,2})\s*(\d{1,2})/);if(m){var y=+m[1],mo=+m[2],day=+m[3];if(mo>=1&&mo<=12&&day>=1&&day<=31)return y+'-'+String(mo).padStart(2,'0')+'-'+String(day).padStart(2,'0')}m=s.match(/(\d{1,2})\s*月\s*(\d{1,2})/);if(!m)m=s.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);if(m){var y2=new Date().getFullYear(),mo2=+m[1],day2=+m[2],dt=new Date(y2,mo2-1,day2);if(mo2>=1&&mo2<=12&&day2>=1&&day2<=31){if(dt<new Date(new Date().setHours(0,0,0,0)))dt.setFullYear(y2+1);return dt.getFullYear()+'-'+String(mo2).padStart(2,'0')+'-'+String(day2).padStart(2,'0')}}return ''}
-function extractCouponFields(text){var lines=String(text||'').split(/\n/).map(function(s){return s.replace(/[|｜]/g,' ').replace(/\s+/g,' ').trim()}).filter(function(s){return s.length>1});var joined=lines.join(' ');var dateText=(lines.filter(function(s){return /有効|期限|まで|利用期間|期間/.test(s)}).join(' ')+' '+joined);var expiry=expiryFrom(dateText);
-var discountRe=/(\d+\s*[％%]\s*(?:OFF|引)|\d+\s*円\s*(?:引|OFF)|半額|無料|\d+\s*%引|割引|サービス|プレゼント|特典|クーポン)/i;var title=lines.find(function(s){return discountRe.test(s)&&s.length<=100})||'';
-var shop='';var skip=/(クーポン|coupon|有効期限|利用期限|ご利用|利用条件|併用|税込|以上|以下|まで|円引|割引|プレゼント|キャンペーン|バーコード|コード|電話|営業時間|www\.|https?:|〒|住所)/i;
-for(var i=0;i<Math.min(lines.length,8);i++){var s=lines[i];if(s.length>=2&&s.length<=42&&!skip.test(s)&&/[一-龯ぁ-んァ-ヶA-Za-z]/.test(s)){shop=s;break}}
-var note=lines.find(function(s){return /(以上|併用|対象|限り|不可|条件|提示|注文|会計|お買い上げ)/.test(s)&&s.length<=140})||'';
-if(!title){title=lines.find(function(s){return s!==shop&&s.length>=3&&s.length<=65&&!/有効期限|利用期限|ご利用期間|バーコード|電話番号|営業時間/.test(s)})||''}
-return{store:shop,title:title,expiry:expiry,notes:note,lines:lines}}
-el('ocr').onclick=async function(){if(!photoBlob){toast('先に写真を選んでください');return}if(!window.Tesseract){el('status').textContent='OCRライブラリを読み込めません。通信状態を確認してください。';return}try{el('ocr').disabled=true;el('status').textContent='日本語OCRを準備しています（初回は時間がかかります）…';worker=worker||await Tesseract.createWorker('jpn+eng',1,{logger:function(m){if(m.status==='recognizing text')el('status').textContent='文字を読み取り中… '+Math.round(m.progress*100)+'%'}});var result=await worker.recognize(photoBlob),text=result.data.text||'';el('rawOcr').value=text;var f=extractCouponFields(text);if(!el('title').value)el('title').value=f.title;if(!el('store').value)el('store').value=f.store;if(!el('expiry').value)el('expiry').value=f.expiry;if(!el('notes').value)el('notes').value=f.notes;var filled=[el('store').value,el('title').value,el('expiry').value,el('notes').value].filter(Boolean).length;el('status').textContent=text.trim()?'読み取り完了。文字 '+text.trim().length+' 文字／項目 '+filled+'/4 件を仮入力しました。内容を確認してください。':'文字を認識できませんでした。写真がぼやけていないか、明るさ・向きを確認してください。'}catch(e){console.error(e);el('status').textContent='読み取りに失敗しました：'+(e&&e.message?e.message:'不明なエラー')}finally{el('ocr').disabled=false}};
-el('save').onclick=async function(){if(!photoBlob&&!editId){toast('写真を選んでください');return}var old=editId?(await getAll()).find(function(x){return x.id===editId}):null;await saveItem({id:editId||crypto.randomUUID(),store:el('store').value.trim(),title:el('title').value.trim(),expiry:el('expiry').value,notes:el('notes').value.trim(),code:el('code').value.trim(),photo:photoBlob||old.photo,used:old?old.used:false,createdAt:old?old.createdAt:Date.now()});el('editor').close();toast('クーポンを保存しました');render()};
-async function showImage(id){var x=(await getAll()).find(function(v){return v.id===id});if(!x)return;el('largeImage').src=url(x.photo);el('imageViewer').showModal()}el('closeImage').onclick=function(){el('imageViewer').close()};el('imageViewer').addEventListener('click',function(e){if(e.target===el('imageViewer'))el('imageViewer').close()});\nasync function showDetail(id){var x=(await getAll()).find(function(v){return v.id===id});if(!x)return;el('detailContent').innerHTML='<h2>'+esc(x.title||'クーポン詳細')+'</h2><img class="preview" src="'+url(x.photo)+'"><p><b>'+esc(x.store||'店舗未設定')+'</b></p><p>有効期限：'+esc(x.expiry||'未設定')+'</p><p>'+esc(x.notes||'')+'</p><p>番号：'+esc(x.code||'未登録')+'</p><div class="modal-actions"><button class="secondary" id="closeD">閉じる</button><button class="secondary" id="editD">編集</button><button class="primary" id="usedD">'+(x.used?'未使用に戻す':'使用済みにする')+'</button></div><div class="modal-actions"><button class="danger" id="deleteD">削除</button></div>';el('detail').showModal();el('closeD').onclick=function(){el('detail').close()};el('usedD').onclick=async function(){x.used=!x.used;await saveItem(x);el('detail').close();render()};el('deleteD').onclick=async function(){if(confirm('このクーポンを削除しますか？')){await deleteItem(id);el('detail').close();render()}};el('editD').onclick=function(){editId=id;photoBlob=x.photo;el('detail').close();el('editorTitle').textContent='クーポンを編集';['store','title','expiry','notes','code'].forEach(function(k){el(k).value=x[k]||''});el('preview').src=url(x.photo);el('preview').hidden=false;el('status').textContent='保存済み写真を編集中';el('editor').showModal()}}
-function toData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(b)})}function fromData(s){return fetch(s).then(function(r){return r.blob()})}function download(b,n){var a=document.createElement('a'),u=url(b);a.href=u;a.download=n;a.click();setTimeout(function(){URL.revokeObjectURL(u)},1500)}
-el('backup').onclick=async function(){var a=await getAll(),out=[];for(var i=0;i<a.length;i++){out.push({id:a[i].id,store:a[i].store,title:a[i].title,expiry:a[i].expiry,notes:a[i].notes,code:a[i].code,used:a[i].used,createdAt:a[i].createdAt,photoData:await toData(a[i].photo)})}download(new Blob([JSON.stringify({format:'coupon-box-backup-v1',coupons:out})],{type:'application/json'}),'coupon-box-backup.json');toast('バックアップを書き出しました')};
-function restore(){el('restore').click()}el('backup').oncontextmenu=function(e){e.preventDefault();restore()};var timer;el('backup').ontouchstart=function(){timer=setTimeout(restore,650)};el('backup').ontouchend=function(){clearTimeout(timer)};
-el('restore').onchange=async function(e){var f=e.target.files[0];if(!f)return;try{var d=JSON.parse(await f.text());if(d.format!=='coupon-box-backup-v1'||!Array.isArray(d.coupons))throw Error();if(!confirm(d.coupons.length+'件を既存データに追加しますか？'))return;for(var i=0;i<d.coupons.length;i++){var x=d.coupons[i];await saveItem({id:x.id,store:x.store,title:x.title,expiry:x.expiry,notes:x.notes,code:x.code,used:x.used,createdAt:x.createdAt,photo:await fromData(x.photoData)})}render();toast('復元しました')}catch(e){alert('バックアップを読み込めませんでした')}el('restore').value=''};
-if('serviceWorker'in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(console.warn)});
-openDB().then(async function(d){db=d;try{if(navigator.storage&&navigator.storage.persist){var persisted=await navigator.storage.persist();console.log('永続ストレージ:',persisted?'許可':'未許可')}}catch(e){console.warn('永続ストレージ要求に失敗:',e)}render()}).catch(function(e){console.error(e);toast('端末内の保存領域を開けません')});
+'use strict';
+var DB_NAME='coupon-box-local', TABLE='items';
+var db=null, items=[], filter='active';
+var thumbUrls=[];           // 一覧用の画像URL（再描画時に解放）
+var ed={id:null, photo:null, token:0, previewUrl:null};
+var ocrWorker=null, ocrLoading=null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var toastTimer;
+function toast(s){var t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none'},2600)}
+function uid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+
+/* ---------- 保存（IndexedDB） ---------- */
+function openDB(){return new Promise(function(ok,no){var r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains(TABLE))r.result.createObjectStore(TABLE,{keyPath:'id'})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
+function tx(mode,fn){return new Promise(function(ok,no){var t=db.transaction(TABLE,mode),req=fn(t.objectStore(TABLE));t.oncomplete=function(){ok(req&&req.result)};t.onerror=function(){no(t.error||new Error('保存に失敗しました'))};t.onabort=function(){no(t.error||new Error('保存が中断されました（容量不足の可能性）'))}})}
+function loadAll(){return tx('readonly',function(s){return s.getAll()}).then(function(a){items=a||[]})}
+function putItem(x){return tx('readwrite',function(s){return s.put(x)})}
+function delItem(id){return tx('readwrite',function(s){return s.delete(id)})}
+function find(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];return null}
+
+/* ---------- 日付 ---------- */
+function todayStart(){var d=new Date();d.setHours(0,0,0,0);return d}
+function daysLeft(s){if(!s)return null;var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return Math.round((d-todayStart())/86400000)}
+function stateOf(x){if(x.used)return 'used';var d=daysLeft(x.expiry);if(d!==null&&d<0)return 'expired';return 'active'}
+function label(x){var d=daysLeft(x.expiry);if(x.used)return{t:'使用済み',c:'gray'};if(d===null)return{t:'期限なし',c:''};if(d<0)return{t:'期限切れ',c:'gray'};if(d===0)return{t:'今日まで',c:'warn'};return{t:'あと'+d+'日',c:d<=3?'warn':''}}
+function fmtDate(s){if(!s)return '期限なし';var p=s.split('-');return +p[0]+'年'+(+p[1])+'月'+(+p[2])+'日まで'}
+
+/* ---------- 一覧 ---------- */
+function render(){
+  thumbUrls.forEach(function(u){URL.revokeObjectURL(u)});thumbUrls=[];
+  var active=items.filter(function(x){return stateOf(x)==='active'});
+  $('activeCount').textContent=active.length;
+  $('soonCount').textContent=active.filter(function(x){var d=daysLeft(x.expiry);return d!==null&&d<=7}).length;
+  var counts={active:active.length,expired:0,used:0,all:items.length};
+  items.forEach(function(x){var s=stateOf(x);if(s!=='active')counts[s]++});
+  Array.prototype.forEach.call($('tabs').children,function(b){var n=counts[b.dataset.f];b.textContent=b.dataset.name+(n?' '+n:'');b.classList.toggle('on',b.dataset.f===filter)});
+  var rows=items.filter(function(x){return filter==='all'||stateOf(x)===filter});
+  rows.sort(function(a,b){
+    if(filter==='used')return (b.usedAt||0)-(a.usedAt||0);
+    if(filter==='expired')return (b.expiry||'').localeCompare(a.expiry||'');
+    return (a.expiry||'9999').localeCompare(b.expiry||'9999')||(b.createdAt||0)-(a.createdAt||0);
+  });
+  var list=$('list');list.innerHTML='';
+  if(!rows.length){
+    var msg={active:'使えるクーポンはありません。<br>下のボタンからクーポンを撮影しましょう。',expired:'期限切れのクーポンはありません。',used:'使用済みのクーポンはありません。',all:'クーポンはまだありません。<br>下のボタンからクーポンを撮影しましょう。'}[filter];
+    list.innerHTML='<div class="empty">'+msg+'</div>';return;
+  }
+  rows.forEach(function(x){
+    var u=URL.createObjectURL(x.photo);thumbUrls.push(u);
+    var l=label(x),b=document.createElement('button');
+    b.className='card'+(stateOf(x)!=='active'?' dim':'');
+    b.innerHTML='<img src="'+u+'" alt=""><div><h3>'+esc(x.title||'名称未設定')+'</h3><div class="store">'+esc(x.store||'')+'</div>'+(x.notes?'<div class="meta">'+esc(x.notes)+'</div>':'')+'<span class="pill '+l.c+'">'+l.t+'</span></div>';
+    b.onclick=function(){openViewer(x.id)};
+    list.appendChild(b);
+  });
+}
+Array.prototype.forEach.call($('tabs').children,function(b){b.dataset.name=b.textContent;b.onclick=function(){filter=b.dataset.f;render();window.scrollTo(0,0)}});
+
+/* ---------- 写真の縮小（容量・動作を軽く） ---------- */
+function shrink(file){
+  return new Promise(function(ok){
+    var u=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      var w=img.naturalWidth,h=img.naturalHeight,max=2000,s=Math.min(1,max/Math.max(w,h));
+      if(s===1&&file.size<1500000){URL.revokeObjectURL(u);ok(file);return}
+      var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(function(b){ok(b||file)},'image/jpeg',0.86);
+    };
+    img.onerror=function(){URL.revokeObjectURL(u);ok(file)};
+    img.src=u;
+  });
+}
+
+/* ---------- 登録・編集 ---------- */
+var FIELDS=['title','store','expiry','notes','code'];
+function setStatus(t,busy){var s=$('status');s.textContent=t||'';s.classList.toggle('busy',!!busy)}
+function setPhoto(blob){
+  ed.photo=blob;
+  if(ed.previewUrl){URL.revokeObjectURL(ed.previewUrl);ed.previewUrl=null}
+  var box=$('photoBox');
+  if(blob){ed.previewUrl=URL.createObjectURL(blob);box.className='photoBox has';box.innerHTML='<img src="'+ed.previewUrl+'" alt="選んだ写真"><span class="again">タップで撮り直し</span>'}
+  else{box.className='photoBox';box.innerHTML='<div class="ph">📷 撮影する / 写真を選ぶ<small>文字は自動で読み取ります（端末内で処理）</small></div>'}
+}
+function openEditor(id){
+  var x=id?find(id):null;
+  ed.id=x?x.id:null;ed.token++;
+  $('editorTitle').textContent=x?'クーポンを編集':'クーポンを登録';
+  FIELDS.forEach(function(k){$(k).value=x?(x[k]||''):''});
+  setPhoto(x?x.photo:null);
+  setStatus(x?'':'');
+  $('delWrap').hidden=!x;
+  $('saveBtn').disabled=false;
+  $('editor').showModal();
+  if(!x)setTimeout(function(){$('photo').click()},50); // 新規はすぐカメラへ
+}
+function closeEditor(){ed.token++;$('editor').close()}
+$('addBtn').onclick=function(){openEditor(null)};
+$('cancelBtn').onclick=closeEditor;
+$('editor').addEventListener('close',function(){ed.token++;if(ed.previewUrl){URL.revokeObjectURL(ed.previewUrl);ed.previewUrl=null}});
+$('photoBox').onclick=function(){$('photo').click()};
+$('photo').onchange=async function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  setStatus('写真を準備しています…',true);
+  var blob=await shrink(f);setPhoto(blob);runOcr(blob);
+};
+$('saveBtn').onclick=async function(){
+  if(!ed.photo){toast('写真を選んでください');return}
+  var old=ed.id?find(ed.id):null,x={
+    id:ed.id||uid(),photo:ed.photo,
+    title:$('title').value.trim(),store:$('store').value.trim(),expiry:$('expiry').value,
+    notes:$('notes').value.trim(),code:$('code').value.trim(),
+    used:old?!!old.used:false,usedAt:old?old.usedAt||null:null,createdAt:old?old.createdAt:Date.now()
+  };
+  $('saveBtn').disabled=true;
+  try{await putItem(x);await loadAll();closeEditor();if(!old)filter='active';render();toast('保存しました')}
+  catch(err){console.error(err);toast('保存できませんでした：'+err.message)}
+  finally{$('saveBtn').disabled=false}
+};
+$('deleteBtn').onclick=async function(){
+  if(!ed.id||!confirm('このクーポンを削除しますか？\n元に戻せません。'))return;
+  try{await delItem(ed.id);await loadAll();closeEditor();render();toast('削除しました')}
+  catch(err){toast('削除できませんでした：'+err.message)}
+};
+
+/* ---------- 文字の自動読み取り（OCR） ---------- */
+function loadTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(ocrLoading)return ocrLoading;
+  ocrLoading=new Promise(function(ok,no){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=function(){ocrLoading=null;no(new Error('offline'))};document.head.appendChild(s)});
+  return ocrLoading;
+}
+async function runOcr(blob){
+  var my=++ed.token;
+  try{
+    setStatus('文字読み取りの準備中…（初回は少し時間がかかります）',true);
+    await loadTesseract();
+    if(!ocrWorker)ocrWorker=await Tesseract.createWorker('jpn+eng',1,{logger:function(m){if(my===ed.token&&m.status==='recognizing text')setStatus('文字を読み取り中… '+Math.round(m.progress*100)+'%',true)}});
+    if(my!==ed.token)return;
+    var r=await ocrWorker.recognize(blob);
+    if(my!==ed.token)return;
+    var text=(r.data&&r.data.text)||'',f=extractFields(text),n=0;
+    ['title','store','expiry','notes'].forEach(function(k){if(f[k]&&!$(k).value){$(k).value=f[k];n++}});
+    setStatus(text.trim()?(n?n+'項目を自動入力しました。内容を確認してください。':'文字は読めましたが項目を判別できませんでした。手入力してください。'):'文字を読み取れませんでした。手入力してください。');
+  }catch(err){
+    console.warn(err);if(my!==ed.token)return;
+    setStatus(err.message==='offline'?'通信できないため自動読み取りは使えません。手入力で保存できます。':'自動読み取りに失敗しました。手入力で保存できます。');
+  }
+}
+function norm(t){return String(t||'').replace(/[０-９Ａ-Ｚａ-ｚ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)}).replace(/／/g,'/').replace(/．/g,'.').replace(/[－ー―]/g,function(c,i,s){return /\d/.test(s[i-1]||'')&&/\d/.test(s[i+1]||'')?'-':c}).replace(/[〜～]/g,'~')}
+function datesIn(s){
+  var out=[],t=s.replace(/令和\s*(\d{1,2})\s*年/g,function(m,n){return (2018+ +n)+'年'});
+  var full=/(20\d{2})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/g,m;
+  while((m=full.exec(t))){var v=mk(+m[1],+m[2],+m[3]);if(v)out.push(v)}
+  t=t.replace(full,' ');
+  var short=/(?:^|[^\d])(\d{1,2})\s*(?:月\s*(\d{1,2})\s*日|\/\s*(\d{1,2})(?![\d\/]))/g;
+  while((m=short.exec(t))){var mo=+m[1],dd=+(m[2]||m[3]),y=new Date().getFullYear(),c=mk(y,mo,dd);
+    if(c&&daysLeft(c)<-60)c=mk(y+1,mo,dd);if(c)out.push(c)}
+  return out;
+}
+function mk(y,m,d){if(m<1||m>12||d<1||d>31)return null;var dt=new Date(y,m-1,d);if(dt.getMonth()!==m-1)return null;return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function latest(a){return a.sort().pop()||''}
+function extractFields(text){
+  var lines=norm(text).split(/\n/).map(function(s){return s.replace(/[|｜]/g,' ').replace(/\s+/g,' ').trim()}).filter(function(s){return s.length>1});
+  var key=/有効|期限|まで|迄|利用期間|期間|~/;
+  var expiry=latest([].concat.apply([],lines.filter(function(s){return key.test(s)}).map(datesIn)));
+  if(!expiry)expiry=latest(datesIn(lines.join('\n')));
+  var disc=/(\d+\s*[%％]\s*(?:OFF|オフ|引)|\d[\d,]*\s*円\s*(?:引|OFF|オフ|割引)|半額|無料|割引|サービス|プレゼント|特典)/i;
+  var title=lines.find(function(s){return disc.test(s)&&s.length<=60})||'';
+  var skip=/(クーポン|coupon|有効|期限|ご利用|利用条件|併用|税込|以上|以下|まで|円引|割引|プレゼント|キャンペーン|バーコード|コード|電話|TEL|営業時間|www\.|https?:|〒|住所|\d{2,}[\/\-]\d)/i;
+  var store='';for(var i=0;i<Math.min(lines.length,8);i++){var s=lines[i];if(s.length>=2&&s.length<=30&&!skip.test(s)&&/[一-龯ぁ-んァ-ヶA-Za-z]{2}/.test(s)){store=s;break}}
+  var notes=lines.filter(function(s){return /(以上|併用|対象|限り|不可|条件|提示|お一人|1回|一回|お会計|お買い上げ)/.test(s)&&s!==title&&s.length<=80}).slice(0,3).join(' / ');
+  if(!title)title=lines.find(function(s){return s!==store&&s.length>=3&&s.length<=40&&!skip.test(s)})||'';
+  return{title:title,store:store,expiry:expiry,notes:notes};
+}
+
+/* ---------- 全画面ビューア（ピンチ・ダブルタップ・ホイールで拡大） ---------- */
+var V={id:null,url:null,s:1,tx:0,ty:0,pts:new Map(),pinch:null,pan:null,lastTap:null,tapTimer:null,wake:null,hist:false};
+var stage=$('stage'),layer=$('zoomLayer'),vImg=$('vImg');
+function vApply(anim){layer.style.transition=anim?'transform .22s ease':'none';layer.style.transform='translate('+V.tx+'px,'+V.ty+'px) scale('+V.s+')'}
+function vClamp(){var w=stage.clientWidth,h=stage.clientHeight;V.s=Math.min(8,Math.max(1,V.s));V.tx=Math.min(0,Math.max(w-w*V.s,V.tx));V.ty=Math.min(0,Math.max(h-h*V.s,V.ty))}
+function vZoomAt(ns,px,py,anim){var cx=(px-V.tx)/V.s,cy=(py-V.ty)/V.s;V.s=Math.min(8,Math.max(1,ns));V.tx=px-cx*V.s;V.ty=py-cy*V.s;vClamp();vApply(anim)}
+function vReset(anim){V.s=1;V.tx=0;V.ty=0;vApply(anim)}
+function rel(e){var r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function vInfo(){
+  var x=find(V.id);if(!x)return;var l=label(x);
+  $('vInfo').innerHTML='<span class="pill '+l.c+'">'+l.t+'</span><h3>'+esc(x.title||'名称未設定')+'</h3><div class="m">'+esc(x.store||'')+(x.store?'　':'')+fmtDate(x.expiry)+(x.notes?'<br>'+esc(x.notes):'')+'</div>'+(x.code?'<div class="code">'+esc(x.code)+'</div>':'')+
+  '<div class="row"><button class="secondary" id="vEdit">編集</button><button class="primary" id="vUsed">'+(x.used?'未使用に戻す':'✓ 使用済みにする')+'</button></div>';
+  $('vEdit').onclick=function(){var id=V.id;closeViewer();openEditor(id)};
+  $('vUsed').onclick=async function(){
+    x.used=!x.used;x.usedAt=x.used?Date.now():null;
+    try{await putItem(x);await loadAll();render();closeViewer();toast(x.used?'使用済みにしました（「使用済み」から戻せます）':'未使用に戻しました')}
+    catch(err){x.used=!x.used;toast('更新できませんでした：'+err.message)}
+  };
+}
+function openViewer(id){
+  var x=find(id);if(!x)return;
+  V.id=id;
+  if(V.url)URL.revokeObjectURL(V.url);V.url=URL.createObjectURL(x.photo);vImg.src=V.url;
+  vReset(false);vInfo();
+  var v=$('viewer');v.classList.add('open');v.classList.remove('bare');v.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  var h=$('zhint');h.style.opacity=1;setTimeout(function(){h.style.opacity=0},1600);
+  try{history.pushState({viewer:1},'');V.hist=true}catch(e){}
+  try{var fs=v.requestFullscreen||v.webkitRequestFullscreen;if(fs)Promise.resolve(fs.call(v)).catch(function(){})}catch(e){}
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(w){V.wake=w}).catch(function(){})}catch(e){}
+}
+function closeViewer(fromPop){
+  var v=$('viewer');if(!v.classList.contains('open'))return;
+  v.classList.remove('open');v.setAttribute('aria-hidden','true');document.body.style.overflow='';
+  try{var fe=document.fullscreenElement||document.webkitFullscreenElement;if(fe)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
+  if(V.wake){V.wake.release().catch(function(){});V.wake=null}
+  if(V.url){URL.revokeObjectURL(V.url);V.url=null}vImg.removeAttribute('src');
+  if(V.hist&&!fromPop){V.hist=false;history.back()}V.hist=false;
+}
+window.addEventListener('popstate',function(){if($('viewer').classList.contains('open'))closeViewer(true)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('viewer').classList.contains('open'))closeViewer()});
+$('vClose').onclick=function(){closeViewer()};
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&$('viewer').classList.contains('open')&&navigator.wakeLock&&!V.wake)navigator.wakeLock.request('screen').then(function(w){V.wake=w}).catch(function(){})});
+
+stage.addEventListener('pointerdown',function(e){
+  stage.setPointerCapture(e.pointerId);var p=rel(e);V.pts.set(e.pointerId,p);
+  if(V.pts.size===2){var a=Array.from(V.pts.values());V.pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,s:V.s,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2,tx:V.tx,ty:V.ty};V.pan=null}
+  else if(V.pts.size===1){V.pan={x:p.x,y:p.y,tx:V.tx,ty:V.ty,t:Date.now(),moved:false}}
+});
+stage.addEventListener('pointermove',function(e){
+  if(!V.pts.has(e.pointerId))return;var p=rel(e);V.pts.set(e.pointerId,p);
+  if(V.pinch&&V.pts.size>=2){var a=Array.from(V.pts.values()),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2,P=V.pinch;
+    var ns=Math.min(8,Math.max(1,P.s*d/P.d)),cx=(P.mx-P.tx)/P.s,cy=(P.my-P.ty)/P.s;V.s=ns;V.tx=mx-cx*ns;V.ty=my-cy*ns;vClamp();vApply(false)}
+  else if(V.pan){var dx=p.x-V.pan.x,dy=p.y-V.pan.y;if(Math.abs(dx)+Math.abs(dy)>8)V.pan.moved=true;if(V.s>1){V.tx=V.pan.tx+dx;V.ty=V.pan.ty+dy;vClamp();vApply(false)}}
+});
+function ptrEnd(e){
+  if(!V.pts.has(e.pointerId))return;var p=rel(e);V.pts.delete(e.pointerId);
+  if(V.pinch){if(V.pts.size<2)V.pinch=null;if(V.pts.size===1){var q=Array.from(V.pts.values())[0];V.pan={x:q.x,y:q.y,tx:V.tx,ty:V.ty,t:Date.now(),moved:true}}return}
+  var pan=V.pan;V.pan=null;
+  if(!pan||pan.moved||Date.now()-pan.t>350||e.type==='pointercancel')return;
+  // タップ判定：ダブルタップ＝拡大/戻す、シングルタップ＝情報の表示切替
+  var now=Date.now();
+  if(V.lastTap&&now-V.lastTap.t<300&&Math.hypot(p.x-V.lastTap.x,p.y-V.lastTap.y)<40){
+    clearTimeout(V.tapTimer);V.lastTap=null;
+    if(V.s>1.05)vReset(true);else vZoomAt(2.8,p.x,p.y,true);
+  }else{
+    V.lastTap={t:now,x:p.x,y:p.y};clearTimeout(V.tapTimer);
+    V.tapTimer=setTimeout(function(){V.lastTap=null;$('viewer').classList.toggle('bare')},300);
+  }
+}
+stage.addEventListener('pointerup',ptrEnd);stage.addEventListener('pointercancel',ptrEnd);
+stage.addEventListener('wheel',function(e){e.preventDefault();var p=rel(e);vZoomAt(V.s*Math.exp(-e.deltaY*0.0025),p.x,p.y,false)},{passive:false});
+window.addEventListener('resize',function(){if($('viewer').classList.contains('open')){vClamp();vApply(false);}});
+
+/* ---------- バックアップ ---------- */
+function toData(b){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){no(r.error)};r.readAsDataURL(b)})}
+function fromData(s){var i=s.indexOf(','),meta=s.slice(5,i),bin=atob(s.slice(i+1)),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:meta.split(';')[0]||'image/jpeg'})}
+$('exportBtn').onclick=async function(){
+  if(!items.length){toast('書き出すクーポンがありません');return}
+  try{
+    var out=[];for(var i=0;i<items.length;i++){var x=items[i];out.push({id:x.id,store:x.store,title:x.title,expiry:x.expiry,notes:x.notes,code:x.code,used:x.used,usedAt:x.usedAt||null,createdAt:x.createdAt,photoData:await toData(x.photo)})}
+    var d=new Date(),name='coupon-box-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+    var blob=new Blob([JSON.stringify({format:'coupon-box-backup-v1',coupons:out})],{type:'application/json'});
+    var file=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Coupon Box バックアップ'});toast('バックアップを書き出しました');return}catch(e){if(e.name==='AbortError')return}}
+    var a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);
+    toast('バックアップを書き出しました');
+  }catch(err){console.error(err);toast('書き出せませんでした：'+err.message)}
+};
+$('importBtn').onclick=function(){$('restoreFile').click()};
+$('restoreFile').onchange=async function(e){
+  var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    var d=JSON.parse(await f.text());
+    if(d.format!=='coupon-box-backup-v1'||!Array.isArray(d.coupons))throw new Error('形式が違います');
+    if(!confirm(d.coupons.length+'件のクーポンを読み込みますか？\n（同じクーポンは上書きされます）'))return;
+    for(var i=0;i<d.coupons.length;i++){var x=d.coupons[i];if(!x.photoData)continue;
+      await putItem({id:x.id||uid(),store:x.store||'',title:x.title||'',expiry:x.expiry||'',notes:x.notes||'',code:x.code||'',used:!!x.used,usedAt:x.usedAt||null,createdAt:x.createdAt||Date.now(),photo:fromData(x.photoData)})}
+    await loadAll();filter='all';render();toast(d.coupons.length+'件を読み込みました');
+  }catch(err){console.error(err);alert('バックアップを読み込めませんでした。\n'+err.message)}
+};
+
+/* ---------- 起動 ---------- */
+setPhoto(null);
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(console.warn)});
+openDB().then(function(d){db=d;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});return loadAll()}).then(render).catch(function(err){console.error(err);$('list').innerHTML='<div class="empty">端末内の保存領域を開けませんでした。<br>プライベートブラウズを解除して開き直してください。</div>'});
+// 日付が変わったら残り日数を更新
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&db)render()});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
