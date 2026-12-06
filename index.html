@@ -61,6 +61,7 @@ dialog::backdrop{background:#10251dcc}
 .photoBox img{display:block;width:100%;max-height:240px;object-fit:contain;background:#f0f2ef}
 .photoBox .again{display:block;font-size:12px;padding:6px;color:var(--muted);background:#fff}
 .photoBox.has{border-style:solid;border-color:var(--line)}
+.libLink{display:block;margin:6px auto 0;background:none;color:var(--green);font-size:13px;text-decoration:underline;padding:6px}
 .status{font-size:12px;color:var(--muted);margin:8px 0 4px;min-height:18px;line-height:1.5}
 .status.busy::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--green);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -126,7 +127,9 @@ dialog::backdrop{background:#10251dcc}
 <dialog id="editor"><div class="modal">
   <h2 id="editorTitle">クーポンを登録</h2>
   <button type="button" class="photoBox" id="photoBox"></button>
-  <input id="photo" type="file" accept="image/*" hidden>
+  <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+  <input id="photoLib" type="file" accept="image/*" hidden>
+  <button type="button" class="libLink" id="libBtn">保存済みの写真から選ぶ</button>
   <div class="status" id="status"></div>
   <label class="field"><span>クーポン名・割引内容</span><input id="title" placeholder="例：お会計から10% OFF"></label>
   <label class="field"><span>店舗名</span><input id="store" placeholder="例：〇〇スーパー"></label>
@@ -236,7 +239,7 @@ function setPhoto(blob){
   if(ed.previewUrl){URL.revokeObjectURL(ed.previewUrl);ed.previewUrl=null}
   var box=$('photoBox');
   if(blob){ed.previewUrl=URL.createObjectURL(blob);box.className='photoBox has';box.innerHTML='<img src="'+ed.previewUrl+'" alt="選んだ写真"><span class="again">タップで撮り直し</span>'}
-  else{box.className='photoBox';box.innerHTML='<div class="ph">📷 撮影する / 写真を選ぶ<small>文字は自動で読み取ります（端末内で処理）</small></div>'}
+  else{box.className='photoBox';box.innerHTML='<div class="ph">📷 タップして撮影<small>文字は自動で読み取ります（端末内で処理）</small></div>'}
 }
 function openEditor(id){
   var x=id?find(id):null;
@@ -255,7 +258,8 @@ $('addBtn').onclick=function(){openEditor(null)};
 $('cancelBtn').onclick=closeEditor;
 $('editor').addEventListener('close',function(){ed.token++;if(ed.previewUrl){URL.revokeObjectURL(ed.previewUrl);ed.previewUrl=null}});
 $('photoBox').onclick=function(){$('photo').click()};
-$('photo').onchange=async function(e){
+$('libBtn').onclick=function(){$('photoLib').click()};
+$('photo').onchange=$('photoLib').onchange=async function(e){
   var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   setStatus('写真を準備しています…',true);
   var blob=await shrink(f);setPhoto(blob);runOcr(blob);
