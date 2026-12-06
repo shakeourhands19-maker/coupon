@@ -144,7 +144,7 @@ dialog::backdrop{background:#10251dcc}
 <!-- 全画面ビューア -->
 <div id="viewer" aria-hidden="true">
   <div id="stage"><div id="zoomLayer"><img id="vImg" alt="クーポン写真" draggable="false"></div></div>
-  <div class="zhint" id="zhint">ピンチ・ダブルタップで拡大</div>
+  <div class="zhint" id="zhint">ピンチで拡大・縮小／ダブルタップで戻す</div>
   <div class="vbar vtop">
     <button class="vbtn" id="vClose">✕ 閉じる</button>
   </div>
@@ -338,8 +338,9 @@ function extractFields(text){
 var V={id:null,url:null,s:1,tx:0,ty:0,pts:new Map(),pinch:null,pan:null,lastTap:null,tapTimer:null,wake:null,hist:false};
 var stage=$('stage'),layer=$('zoomLayer'),vImg=$('vImg');
 function vApply(anim){layer.style.transition=anim?'transform .22s ease':'none';layer.style.transform='translate('+V.tx+'px,'+V.ty+'px) scale('+V.s+')'}
-function vClamp(){var w=stage.clientWidth,h=stage.clientHeight;V.s=Math.min(8,Math.max(1,V.s));V.tx=Math.min(0,Math.max(w-w*V.s,V.tx));V.ty=Math.min(0,Math.max(h-h*V.s,V.ty))}
-function vZoomAt(ns,px,py,anim){var cx=(px-V.tx)/V.s,cy=(py-V.ty)/V.s;V.s=Math.min(8,Math.max(1,ns));V.tx=px-cx*V.s;V.ty=py-cy*V.s;vClamp();vApply(anim)}
+var MINS=0.3,MAXS=8;
+function vClamp(){var w=stage.clientWidth,h=stage.clientHeight;V.s=Math.min(MAXS,Math.max(MINS,V.s));if(V.s<=1){V.tx=(w-w*V.s)/2;V.ty=(h-h*V.s)/2}else{V.tx=Math.min(0,Math.max(w-w*V.s,V.tx));V.ty=Math.min(0,Math.max(h-h*V.s,V.ty))}}
+function vZoomAt(ns,px,py,anim){var cx=(px-V.tx)/V.s,cy=(py-V.ty)/V.s;V.s=Math.min(MAXS,Math.max(MINS,ns));V.tx=px-cx*V.s;V.ty=py-cy*V.s;vClamp();vApply(anim)}
 function vReset(anim){V.s=1;V.tx=0;V.ty=0;vApply(anim)}
 function rel(e){var r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function vInfo(){
@@ -385,7 +386,7 @@ stage.addEventListener('pointerdown',function(e){
 stage.addEventListener('pointermove',function(e){
   if(!V.pts.has(e.pointerId))return;var p=rel(e);V.pts.set(e.pointerId,p);
   if(V.pinch&&V.pts.size>=2){var a=Array.from(V.pts.values()),d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2,P=V.pinch;
-    var ns=Math.min(8,Math.max(1,P.s*d/P.d)),cx=(P.mx-P.tx)/P.s,cy=(P.my-P.ty)/P.s;V.s=ns;V.tx=mx-cx*ns;V.ty=my-cy*ns;vClamp();vApply(false)}
+    var ns=Math.min(MAXS,Math.max(MINS,P.s*d/P.d)),cx=(P.mx-P.tx)/P.s,cy=(P.my-P.ty)/P.s;V.s=ns;V.tx=mx-cx*ns;V.ty=my-cy*ns;vClamp();vApply(false)}
   else if(V.pan){var dx=p.x-V.pan.x,dy=p.y-V.pan.y;if(Math.abs(dx)+Math.abs(dy)>8)V.pan.moved=true;if(V.s>1){V.tx=V.pan.tx+dx;V.ty=V.pan.ty+dy;vClamp();vApply(false)}}
 });
 function ptrEnd(e){
@@ -397,7 +398,7 @@ function ptrEnd(e){
   var now=Date.now();
   if(V.lastTap&&now-V.lastTap.t<300&&Math.hypot(p.x-V.lastTap.x,p.y-V.lastTap.y)<40){
     clearTimeout(V.tapTimer);V.lastTap=null;
-    if(V.s>1.05)vReset(true);else vZoomAt(2.8,p.x,p.y,true);
+    if(Math.abs(V.s-1)>0.05)vReset(true);else vZoomAt(2.8,p.x,p.y,true);
   }else{
     V.lastTap={t:now,x:p.x,y:p.y};clearTimeout(V.tapTimer);
     V.tapTimer=setTimeout(function(){V.lastTap=null;$('viewer').classList.toggle('bare')},300);
